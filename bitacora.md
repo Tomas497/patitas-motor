@@ -209,3 +209,73 @@ corri `node pruebas/lista.js` y pasaron los casos del minireto 2 y los del minir
 - no dejo nodos inalcanzables: cuando elimino, el anterior apunta al siguiente del que sale, y si era la cabeza o la cola actualizo esa referencia
 - el tamanio sube o baja solo cuando la operacion realmente cambia la lista
 - si hay dos datos iguales, las tres funciones trabajan con el primero que encuentran
+
+## minireto 4: el registro clinico y el reporte
+
+### que hice
+
+- cree `src/RegistroClinico.js` con la clase RegistroClinico. cada mascota tiene un nombre y una lista de atenciones
+- agregarAtencion guarda la atencion al final, para respetar el orden en que llega
+- obtenerHistorial devuelve las atenciones en un arreglo para poder imprimirlas
+- contarAtenciones devuelve el tamanio de la lista, sin recorrerla
+- costoTotal recorre una vez y suma el costo de cada atencion
+- ultimaVacunacion usa buscar con el motivo "Vacunación anual", sin usar indices
+- cree `src/reporte.js`, cargue las atenciones de Lola, Toby y Mía, y muestre el historial, el numero de atenciones y el costo total de cada una
+
+### datos que cargue
+
+- Lola: vacunacion anual 85.000, control de peso 40.000, limpieza dental 150.000. total 275.000
+- Toby: consulta por cojera 60.000, radiografia de pata 120.000, vacunacion anual 85.000. total 265.000
+- Mía: esterilizacion 280.000, control posquirurgico 0. total 280.000
+
+### salida del reporte
+
+```
+Historial de Lola
+02/02 - Vacunación anual - Dra. Ríos - $85.000
+15/03 - Control de peso - Dr. Gómez - $40.000
+20/05 - Limpieza dental - Dra. Ríos - $150.000
+Atenciones: 3
+Costo total: $275.000
+Ultima vacunacion: 02/02 - Vacunación anual - Dra. Ríos
+
+Historial de Toby
+10/01 - Consulta por cojera - Dr. Gómez - $60.000
+12/01 - Radiografía de pata - Dr. Gómez - $120.000
+05/04 - Vacunación anual - Dra. Ríos - $85.000
+Atenciones: 3
+Costo total: $265.000
+Ultima vacunacion: 05/04 - Vacunación anual - Dra. Ríos
+
+Historial de Mía
+18/02 - Esterilización - Dra. Ríos - $280.000
+25/02 - Control posquirúrgico - Dra. Ríos - $0
+Atenciones: 2
+Costo total: $280.000
+Ultima vacunacion: sin registro
+
+Resumen
+Lola: 3 atenciones, $275.000
+Toby: 3 atenciones, $265.000
+Mía: 2 atenciones, $280.000
+```
+
+### por que uso buscar para la ultima vacunacion
+
+con estos datos cada mascota tiene una sola vacunacion, asi que buscar devuelve esa. Mía no tiene ninguna y el reporte muestra "sin registro". si una mascota tuviera varias vacunaciones, buscar devolveria la primera y habria que recorrer la lista al reves o guardar la fecha.
+
+### comparacion entre lista enlazada y arreglo
+
+| operacion | lista enlazada | arreglo |
+| --- | --- | --- |
+| agregar al final | O(1), porque uso la cola | O(1) amortizado, porque push agrega al final |
+| agregar al inicio | O(1), porque muevo la cabeza | O(n), porque hay que correr todos los elementos |
+| acceder a la atencion numero k | O(k), porque recorro desde la cabeza | O(1), porque voy directo al indice |
+| buscar | O(n), porque recorro hasta encontrarla | O(n), porque recorro hasta encontrarla |
+| eliminar la primera | O(1), porque muevo la cabeza | O(n), porque hay que correr los demas |
+
+la lista gana cuando agrego en los extremos o elimino la primera, porque no mueve el resto. el arreglo gana cuando necesito la atencion numero k, porque llega directo. para buscar los dos cuestan lo mismo. en el registro las atenciones se agregan al final y se leen en orden, entonces la lista encaja bien. si el veterinario preguntara mucho por "la atencion numero 3", el arreglo seria mejor.
+
+### pruebas
+
+corri `node src/reporte.js` y salieron los tres historiales en orden, con 3, 3 y 2 atenciones y totales de 275.000, 265.000 y 280.000. Mía mostro "sin registro" en la vacunacion. tambien corri `node pruebas/nodos.js` y `node pruebas/lista.js` para confirmar que lo anterior sigue bien.
