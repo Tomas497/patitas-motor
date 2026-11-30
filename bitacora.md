@@ -279,3 +279,86 @@ la lista gana cuando agrego en los extremos o elimino la primera, porque no muev
 ### pruebas
 
 corri `node src/reporte.js` y salieron los tres historiales en orden, con 3, 3 y 2 atenciones y totales de 275.000, 265.000 y 280.000. Mía mostro "sin registro" en la vacunacion. tambien corri `node pruebas/nodos.js` y `node pruebas/lista.js` para confirmar que lo anterior sigue bien.
+
+## minireto 5: la cola de turnos
+
+### dibujo de la cola
+
+```
+cola vacia:
+frente -> null
+final  -> null
+tamanio = 0
+
+encolo a Lola:
+frente -> [Lola] -> null
+final  -> [Lola]
+tamanio = 1
+
+encolo a Toby:
+frente -> [Lola] -> [Toby] -> null
+final  -> [Toby]
+tamanio = 2
+
+encolo a Mía:
+frente -> [Lola] -> [Toby] -> [Mía] -> null
+final  -> [Mía]
+tamanio = 3
+
+desencolo una vez, sale Lola:
+frente -> [Toby] -> [Mía] -> null
+final  -> [Mía]
+tamanio = 2
+```
+
+si desencolo las dos que quedan, frente y final vuelven a null. eso es lo que pide el reto: la cola vacia tiene que quedar en un estado valido.
+
+### que hice
+
+- cree `src/Cola.js` con la clase Cola, que guarda frente, final y cantidad
+- encolar mete el nodo nuevo despues del final y mueve el final, sin recorrer nada
+- desencolar saca el nodo del frente y mueve el frente al siguiente, sin recorrer nada
+- si la cola queda vacia, el final vuelve a null
+- verFrente mira el dato del frente sin sacarlo
+- estaVacia y tamanio responden sin recorrer
+- en `pruebas/cola.js` probe cinco turnos con mascota, tutor, horaLlegada y motivo
+
+### por que es FIFO
+
+el primero que llega queda en el frente y el ultimo en el final. encolar siempre agrega al final y desencolar siempre saca del frente. por eso los turnos salen en el mismo orden en que llegaron.
+
+### comparacion con un arreglo usando push y shift
+
+tiempos de una corrida con 100.000 turnos:
+
+| operacion | cola con nodos | arreglo con push y shift |
+| --- | --- | --- |
+| encolar 100.000 turnos | 4,344 ms | 2,464 ms |
+| desencolar 100.000 turnos | 5,84 ms | 670,782 ms |
+
+desencolar con el arreglo tardo unas 115 veces mas que con la cola.
+
+### complejidad
+
+| operacion | cola con nodos | arreglo |
+| --- | --- | --- |
+| encolar | O(1) | O(1) amortizado |
+| desencolar | O(1) | O(n) |
+| verFrente | O(1) | O(1) |
+| estaVacia | O(1) | O(1) |
+| tamanio | O(1) | O(1) |
+| memoria | O(n) | O(n) |
+
+### por que cambia el desencolar
+
+el arreglo guarda los elementos seguidos en memoria. cuando hago shift, el primero sale y todos los demas se corren una posicion a la izquierda. con 100.000 turnos eso se repite muchas veces y el trabajo crece al cuadrado. la cola con nodos no mueve nada: solo cambia la referencia de frente al nodo siguiente. por eso desencolar es O(1).
+
+encolar es O(1) en las dos. en el arreglo, push agrega al final y a veces tiene que ampliar el arreglo, pero eso se reparte y queda amortizado O(1). en la cola, encolar solo engancha el nodo nuevo despues del final. la diferencia de tiempo en encolar (2,464 ms contra 4,344 ms) es por el costo de crear un nodo por turno, no por la complejidad.
+
+### ciclos
+
+encolar y desencolar no tienen ciclos. solo tocan frente, final, cantidad y el siguiente del nodo. ninguna de las dos operaciones recorre la cola.
+
+### pruebas
+
+corri `node pruebas/cola.js` y todos los casos dieron ok. los cinco turnos salieron en el orden en que llegaron, el tamanio bajo uno por uno, desencolar en una cola vacia devolvio null y al final frente y final quedaron en null. despues de las pruebas corre la medicion de 100.000 turnos con la cola y con el arreglo.

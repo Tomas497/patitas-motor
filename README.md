@@ -10,16 +10,19 @@ Necesita Node.js. Desde la carpeta del proyecto:
 node src/reporte.js
 node pruebas/nodos.js
 node pruebas/lista.js
+node pruebas/cola.js
 ```
 
-`reporte.js` muestra el historial de Lola, Toby y Mía, con el número de atenciones, el costo total y la última vacunación de cada una. Las dos pruebas revisan los nodos y la lista enlazada.
+`reporte.js` muestra el historial de Lola, Toby y Mía, con el número de atenciones, el costo total y la última vacunación de cada una. Las pruebas revisan los nodos, la lista enlazada y la cola de turnos. La última además compara el tiempo de la cola con un arreglo usando `push` y `shift`.
 
 ## Estructura
 
 - `src/Nodo.js`: la clase Nodo, con las propiedades dato y siguiente.
 - `src/ListaEnlazada.js`: la lista enlazada, con cabeza, cola, tamaño, agregar, buscar, insertar y eliminar.
+- `src/Cola.js`: la cola FIFO de turnos, con frente, final y tamaño.
 - `src/RegistroClinico.js`: el registro de una mascota, con su lista de atenciones, el costo total y la última vacunación.
 - `src/reporte.js`: carga los datos de las tres mascotas y muestra el reporte.
 - `pruebas/nodos.js`: crea tres nodos, los enlaza y los recorre.
 - `pruebas/lista.js`: prueba la lista al agregar, buscar, insertar y eliminar.
+- `pruebas/cola.js`: prueba la cola con cinco turnos y mide su tiempo contra un arreglo.
 - `bitacora.md`: diagramas, pruebas y explicaciones.
