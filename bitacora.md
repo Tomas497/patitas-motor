@@ -362,3 +362,75 @@ encolar y desencolar no tienen ciclos. solo tocan frente, final, cantidad y el s
 ### pruebas
 
 corri `node pruebas/cola.js` y todos los casos dieron ok. los cinco turnos salieron en el orden en que llegaron, el tamanio bajo uno por uno, desencolar en una cola vacia devolvio null y al final frente y final quedaron en null. despues de las pruebas corre la medicion de 100.000 turnos con la cola y con el arreglo.
+
+## minireto 6: dos colas con prioridad
+
+### cálculo a mano antes de programar
+
+la regla es: primero las urgencias, y dentro de cada tipo el orden de llegada. cada atención dura 20 minutos y hay un solo consultorio. solo se atiende a quien ya llegó.
+
+paso a paso:
+
+- a las 8:00 llega Toby (general). no hay urgencias esperando, así que se atiende de una hasta las 8:20.
+- mientras Toby está en el consultorio llegan Max (8:05), Luna (8:10) y Simón (8:20).
+- a las 8:20 termina Toby. hay una urgencia esperando, Luna, así que pasa Luna aunque Max llegó antes. Luna se atiende de 8:20 a 8:40.
+- a las 8:25 llega Kira y a las 8:40 llega Nala. a las 8:40 termina Luna y hay otra urgencia, Kira, así que pasa Kira de 8:40 a 9:00.
+- a las 9:00 llega Rocky justo cuando termina Kira. Rocky ya llegó, así que pasa él de 9:00 a 9:20.
+- a las 9:20 ya no hay urgencias. pasan los generales en orden: Max de 9:20 a 9:40, Simón de 9:40 a 10:00 y Nala de 10:00 a 10:20.
+
+| mascota | tipo | llega | atención | espera |
+| --- | --- | --- | --- | --- |
+| Toby | General | 8:00 | 8:00 | 0 |
+| Luna | Urgencia | 8:10 | 8:20 | 10 |
+| Kira | Urgencia | 8:25 | 8:40 | 15 |
+| Rocky | Urgencia | 9:00 | 9:00 | 0 |
+| Max | General | 8:05 | 9:20 | 75 |
+| Simón | General | 8:20 | 9:40 | 80 |
+| Nala | General | 8:40 | 10:00 | 80 |
+
+promedios a mano:
+
+- urgencias: (10 + 15 + 0) / 3 = 8,33 minutos
+- generales: (0 + 75 + 80 + 80) / 4 = 58,75 minutos
+
+### qué hice
+
+- creé `src/Recepcion.js` con dos colas: urgencias y generales.
+- registrarLlegada mira el tipo del turno y lo encola en la cola que corresponde.
+- llamarSiguiente saca primero de urgencias y solo si está vacía saca de generales.
+- agregué hayPacientes para saber si queda alguien esperando.
+- creé `src/simulacion.js`, que recorre la mañana minuto a minuto.
+- en cada minuto primero registro las llegadas y después, si el consultorio está libre, llamo al siguiente.
+- guardo la hora de atención y los minutos de espera de cada mascota.
+- al final calculo el promedio de urgencias y el de generales.
+
+### resultado del programa
+
+```
+Atención de la mañana
+
+Toby (General) - llegó 8:00, atendido 8:00, esperó 0 minutos
+Luna (Urgencia) - llegó 8:10, atendido 8:20, esperó 10 minutos
+Kira (Urgencia) - llegó 8:25, atendido 8:40, esperó 15 minutos
+Rocky (Urgencia) - llegó 9:00, atendido 9:00, esperó 0 minutos
+Max (General) - llegó 8:05, atendido 9:20, esperó 75 minutos
+Simón (General) - llegó 8:20, atendido 9:40, esperó 80 minutos
+Nala (General) - llegó 8:40, atendido 10:00, esperó 80 minutos
+
+Promedio de espera urgencias: 8,33 minutos
+Promedio de espera generales: 58,75 minutos
+```
+
+### comparación con el cálculo manual
+
+el orden y las horas coinciden con la tabla. los promedios también: 8,33 y 58,75. no hubo diferencias.
+
+el punto delicado era Rocky, que llega a las 9:00 justo cuando termina Kira. si la simulación revisara el consultorio antes de registrar las llegadas de ese minuto, Rocky quedaría esperando hasta las 9:20 y todo lo demás se correría. por eso el programa registra primero las llegadas y después llama al siguiente. lo probé y Rocky entra a las 9:00.
+
+### por qué se respeta la prioridad
+
+llamarSiguiente siempre mira urgencias antes que generales. por eso Max, que llegó a las 8:05, espera hasta las 9:20 aunque haya llegado antes que Luna y Kira. entre urgencias se respeta la llegada porque la cola es FIFO, y entre generales pasa lo mismo.
+
+### pruebas
+
+corrí `node src/simulacion.js` y comparé la salida con la tabla. también revisé que nadie fuera atendido antes de su hora, que ninguna general pasara mientras hubiera una urgencia esperando y que el orden dentro de cada tipo fuera el de llegada. las tres cosas se cumplen.
