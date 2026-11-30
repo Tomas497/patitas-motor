@@ -76,4 +76,104 @@ console.log("");
 const vacia = new ListaEnlazada();
 console.log("lista nueva vacia: " + (vacia.estaVacia() ? "si" : "no") + " | tamanio: " + vacia.obtenerTamanio());
 console.log("");
+
+console.log("minireto 3: buscar, insertar y eliminar");
+
+function comprobar(nombre, bien) {
+  if (!bien) {
+    fallos++;
+  }
+  console.log((bien ? "ok   " : "fallo") + " " + nombre);
+}
+
+console.log("buscar");
+const listaBuscar = new ListaEnlazada();
+listaBuscar.agregarAlFinal("A");
+listaBuscar.agregarAlFinal("B");
+listaBuscar.agregarAlFinal("C");
+comprobar("encuentra la cabeza", listaBuscar.buscar((dato) => dato === "A") === "A");
+comprobar("encuentra el medio", listaBuscar.buscar((dato) => dato === "B") === "B");
+comprobar("encuentra la cola", listaBuscar.buscar((dato) => dato === "C") === "C");
+comprobar("no encuentra nada", listaBuscar.buscar((dato) => dato === "Z") === null);
+comprobar("busca en lista vacia", new ListaEnlazada().buscar((dato) => dato === "A") === null);
+comprobar("la lista no cambio", JSON.stringify(listaBuscar.aArreglo()) === JSON.stringify(["A", "B", "C"]));
+console.log("");
+
+console.log("insertar despues de");
+const listaVacia3 = new ListaEnlazada();
+comprobar("en lista vacia devuelve false", listaVacia3.insertarDespuesDe((dato) => dato === "A", "X") === false);
+revisar("en lista vacia no cambia nada", listaVacia3, []);
+
+const listaSin = new ListaEnlazada();
+listaSin.agregarAlFinal("A");
+listaSin.agregarAlFinal("B");
+comprobar("si no encuentra devuelve false", listaSin.insertarDespuesDe((dato) => dato === "Z", "X") === false);
+revisar("si no encuentra no cambia nada", listaSin, ["A", "B"]);
+
+const listaCabeza = new ListaEnlazada();
+listaCabeza.agregarAlFinal("A");
+listaCabeza.agregarAlFinal("B");
+comprobar("despues de la cabeza devuelve true", listaCabeza.insertarDespuesDe((dato) => dato === "A", "X") === true);
+revisar("despues de la cabeza", listaCabeza, ["A", "X", "B"]);
+
+const listaMedio = new ListaEnlazada();
+listaMedio.agregarAlFinal("A");
+listaMedio.agregarAlFinal("B");
+listaMedio.agregarAlFinal("C");
+comprobar("despues del medio devuelve true", listaMedio.insertarDespuesDe((dato) => dato === "B", "X") === true);
+revisar("despues del medio", listaMedio, ["A", "B", "X", "C"]);
+
+const listaCola = new ListaEnlazada();
+listaCola.agregarAlFinal("A");
+listaCola.agregarAlFinal("B");
+comprobar("despues de la cola devuelve true", listaCola.insertarDespuesDe((dato) => dato === "B", "X") === true);
+revisar("despues de la cola", listaCola, ["A", "B", "X"]);
+comprobar("la cola nueva termina en null", listaCola.cola.siguiente === null);
+
+const listaUnica = new ListaEnlazada();
+listaUnica.agregarAlFinal("A");
+comprobar("despues del unico nodo devuelve true", listaUnica.insertarDespuesDe((dato) => dato === "A", "X") === true);
+revisar("despues del unico nodo", listaUnica, ["A", "X"]);
+comprobar("la cola es el nodo nuevo", listaUnica.cola.dato === "X");
+console.log("");
+
+console.log("eliminar");
+const listaEliminarVacia = new ListaEnlazada();
+comprobar("en lista vacia devuelve null", listaEliminarVacia.eliminar((dato) => dato === "A") === null);
+revisar("en lista vacia no cambia nada", listaEliminarVacia, []);
+
+const listaEliminarSin = new ListaEnlazada();
+listaEliminarSin.agregarAlFinal("A");
+listaEliminarSin.agregarAlFinal("B");
+comprobar("si no encuentra devuelve null", listaEliminarSin.eliminar((dato) => dato === "Z") === null);
+revisar("si no encuentra no cambia nada", listaEliminarSin, ["A", "B"]);
+
+const listaEliminarCabeza = new ListaEnlazada();
+listaEliminarCabeza.agregarAlFinal("A");
+listaEliminarCabeza.agregarAlFinal("B");
+listaEliminarCabeza.agregarAlFinal("C");
+comprobar("elimina la cabeza y devuelve el dato", listaEliminarCabeza.eliminar((dato) => dato === "A") === "A");
+revisar("elimina la cabeza", listaEliminarCabeza, ["B", "C"]);
+
+const listaEliminarMedio = new ListaEnlazada();
+listaEliminarMedio.agregarAlFinal("A");
+listaEliminarMedio.agregarAlFinal("B");
+listaEliminarMedio.agregarAlFinal("C");
+comprobar("elimina el medio y devuelve el dato", listaEliminarMedio.eliminar((dato) => dato === "B") === "B");
+revisar("elimina el medio", listaEliminarMedio, ["A", "C"]);
+
+const listaEliminarCola = new ListaEnlazada();
+listaEliminarCola.agregarAlFinal("A");
+listaEliminarCola.agregarAlFinal("B");
+listaEliminarCola.agregarAlFinal("C");
+comprobar("elimina la cola y devuelve el dato", listaEliminarCola.eliminar((dato) => dato === "C") === "C");
+revisar("elimina la cola", listaEliminarCola, ["A", "B"]);
+comprobar("la cola nueva termina en null", listaEliminarCola.cola.siguiente === null);
+
+const listaEliminarUnica = new ListaEnlazada();
+listaEliminarUnica.agregarAlFinal("A");
+comprobar("elimina el unico nodo y devuelve el dato", listaEliminarUnica.eliminar((dato) => dato === "A") === "A");
+revisar("elimina el unico nodo", listaEliminarUnica, []);
+comprobar("la lista quedo vacia", listaEliminarUnica.estaVacia() === true);
+console.log("");
 console.log(fallos === 0 ? "todos los casos dieron ok" : "hubo " + fallos + " caso con fallo");
