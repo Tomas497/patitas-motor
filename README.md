@@ -1,6 +1,6 @@
 # patitas-motor
 
-Motor de historiales clínicos para Patitas, una clínica veterinaria. En esta primera versión el historial de una mascota se representa como una cadena de nodos enlazados a mano.
+Motor de historiales clínicos para Patitas, una clínica veterinaria. El historial de una mascota se guarda como una lista enlazada de atenciones, donde cada nodo apunta al siguiente.
 
 ## Cómo ejecutarlo
 
@@ -8,12 +8,15 @@ Necesita Node.js. Desde la carpeta del proyecto:
 
 ```bash
 node pruebas/nodos.js
+node pruebas/lista.js
 ```
 
-Eso imprime las tres atenciones de Lola en orden y el costo total del historial.
+El primero imprime las tres atenciones de Lola en orden y el costo total del historial. El segundo prueba la lista enlazada con los seis casos de agregar al inicio y al final.
 
 ## Estructura
 
 - `src/Nodo.js`: la clase Nodo, con las propiedades dato y siguiente.
+- `src/ListaEnlazada.js`: la lista enlazada, con cabeza, cola y tamaño.
 - `pruebas/nodos.js`: crea tres nodos, los enlaza y los recorre.
+- `pruebas/lista.js`: prueba la lista en los seis casos.
 - `bitacora.md`: diagramas, pruebas y explicaciones.
