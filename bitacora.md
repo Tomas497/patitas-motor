@@ -481,3 +481,87 @@ cuando eliminé A, A era la primera atención, así que su anterior era null. al
 ### pruebas
 
 corrí `node pruebas/editor.js` y todos los casos dieron ok. la traza del programa coincide con la tabla. también probé deshacer y rehacer con las pilas vacías: los dos devuelven null y no dan error. eliminar algo que no existe también devuelve null.
+
+## minireto 8: integración y versión v0.2
+
+### qué hice
+
+- extendí `src/simulacion.js` para que cada atención terminada se guarde en el historial de la mascota a través del Editor.
+- el Editor envuelve los registros de todas las mascotas, así que la simulación ya no crea historiales a mano.
+- simulé el error de la recepcionista con la primera atención: la guardé en Max, detecté el error y la deshice.
+- después de deshacer registré la atención correcta en Toby.
+- agregué la validación de seguridad en `Recepcion.llamarSiguiente`: si la sala está vacía, avisa y devuelve null.
+- al final de la mañana el programa muestra el reporte de atención y los historiales actualizados.
+- agregué la tabla de estructuras con su principio, su uso en Patitas y sus complejidades.
+
+### error y corrección
+
+la primera atención es la de Toby a las 8:00. cuando termina, el programa la guarda por error en el historial de Max. después llama a deshacer, y la atención sale de Max. por último la registra en Toby.
+
+como la corrección es una acción nueva, la pila de rehacer queda vacía. eso muestra la misma regla del editor del minireto 7: después de una acción nueva ya no se puede rehacer lo anterior.
+
+al final Max tiene solo su propia atención, la de las 9:20, y Toby tiene la suya. los historiales quedan con una atención cada uno y en total son siete.
+
+### salida de la simulación
+
+```
+Simulación de la mañana del sábado
+
+Error de la recepcionista: la atención de Toby quedó en el historial de Max
+Corrección: deshago el error y registro la atención en Toby
+
+Atención de la mañana
+
+Toby (General) - llegó 8:00, atendido 8:00, esperó 0 minutos
+Luna (Urgencia) - llegó 8:10, atendido 8:20, esperó 10 minutos
+Kira (Urgencia) - llegó 8:25, atendido 8:40, esperó 15 minutos
+Rocky (Urgencia) - llegó 9:00, atendido 9:00, esperó 0 minutos
+Max (General) - llegó 8:05, atendido 9:20, esperó 75 minutos
+Simón (General) - llegó 8:20, atendido 9:40, esperó 80 minutos
+Nala (General) - llegó 8:40, atendido 10:00, esperó 80 minutos
+
+Promedio de espera urgencias: 8,33 minutos
+Promedio de espera generales: 58,75 minutos
+
+Historiales de la mañana
+Toby:
+  8:00 - Control de vacunas (General)
+Luna:
+  8:20 - Intoxicación (Urgencia)
+Kira:
+  8:40 - Herida en pata (Urgencia)
+Rocky:
+  9:00 - Dificultad para respirar (Urgencia)
+Max:
+  9:20 - Revisión de piel (General)
+Simón:
+  9:40 - Corte de uñas (General)
+Nala:
+  10:00 - Desparasitación (General)
+
+Atenciones registradas en los historiales: 7
+
+Prueba de seguridad: llamar al siguiente con la sala vacía
+No hay pacientes en la sala de espera.
+Resultado: null, sin errores
+```
+
+### validación de sala vacía
+
+al final de la mañana llamo a `recepcion.llamarSiguiente()` con las dos colas vacías. el método muestra "No hay pacientes en la sala de espera.", devuelve null y el programa sigue sin errores.
+
+### tabla de estructuras
+
+| estructura | principio | uso en Patitas | complejidad |
+| --- | --- | --- | --- |
+| Nodo | unitario | guarda un dato y el enlace al siguiente | crear O(1); leer O(1) |
+| ListaEnlazada | secuencial | historial de atenciones de cada mascota | agregar al final O(1); agregar al inicio O(1); buscar O(n); insertar después de O(n); eliminar O(n) |
+| Cola | FIFO | sala de espera de turnos | encolar O(1); desencolar O(1); verFrente O(1) |
+| Pila | LIFO | deshacer y rehacer | apilar O(1); desapilar O(1); verTope O(1) |
+| RegistroClinico | secuencial | historial, total y última vacunación de una mascota | agregar O(1); contar O(1); costoTotal O(n); última vacunación O(n) |
+| Recepcion | prioridad FIFO | elige urgencias antes que generales | registrarLlegada O(1); llamarSiguiente O(1); hayPacientes O(1) |
+| Editor | LIFO con dos pilas | corrige errores de registro | agregar O(1); eliminar O(n); deshacer O(n); rehacer O(n) |
+
+### pruebas
+
+corrí `node src/simulacion.js` y la mañana completa terminó sin errores. las siete atenciones quedaron en los historiales correctos y el total dio 7. también corrí las pruebas anteriores y todas siguen pasando. la llamada con la sala vacía mostró el aviso y devolvió null.

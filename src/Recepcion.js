@@ -15,13 +15,14 @@ class Recepcion {
   }
 
   llamarSiguiente() {
+    if (!this.hayPacientes()) {
+      console.log("No hay pacientes en la sala de espera."); // aviso y no fallo
+      return null;
+    }
     if (!this.urgencias.estaVacia()) {
       return this.urgencias.desencolar(); // primero atiendo las urgencias
     }
-    if (!this.generales.estaVacia()) {
-      return this.generales.desencolar();
-    }
-    return null;
+    return this.generales.desencolar();
   }
 
   hayPacientes() {
