@@ -434,3 +434,50 @@ llamarSiguiente siempre mira urgencias antes que generales. por eso Max, que lle
 ### pruebas
 
 corrí `node src/simulacion.js` y comparé la salida con la tabla. también revisé que nadie fuera atendido antes de su hora, que ninguna general pasara mientras hubiera una urgencia esperando y que el orden dentro de cada tipo fuera el de llegada. las tres cosas se cumplen.
+
+## minireto 7: deshacer y rehacer con dos pilas
+
+### pila con nodos o con arreglo
+
+elegí nodos, reutilizando la clase Nodo. con nodos, apilar y desapilar solo cambian la referencia del tope: no hay que mover elementos ni ampliar un arreglo. un arreglo con push y pop también es O(1), pero push puede tener que ampliar el arreglo de vez en cuando (amortizado O(1)). con nodos el costo es constante siempre y además queda igual al resto del proyecto, que ya usa nodos.
+
+### cómo funciona
+
+- la pila de deshacer guarda cada acción nueva.
+- la pila de rehacer guarda las acciones que se deshicieron.
+- deshacer saca la última acción de la pila de deshacer, la revierte y la pasa a la de rehacer.
+- rehacer saca la última de rehacer, la vuelve a aplicar y la pasa a deshacer.
+- cualquier acción nueva vacía la pila de rehacer, porque ya no se puede rehacer lo anterior.
+
+### qué guarda cada acción
+
+- agregar: guarda la mascota y la atención. para revertir, saca esa misma atención de la lista.
+- eliminar: guarda la mascota, la atención y la atención que iba antes. para revertir, si no había anterior la pone al inicio; si había, la inserta después de esa atención. así vuelve exactamente a su puesto.
+
+### traza de los ocho pasos
+
+| paso | acción | historial | pila deshacer (tope primero) | pila rehacer (tope primero) |
+| --- | --- | --- | --- | --- |
+| 1 | agregar A | A | agregar A | vacía |
+| 2 | agregar B | A, B | agregar B, agregar A | vacía |
+| 3 | eliminar A | B | eliminar A, agregar B, agregar A | vacía |
+| 4 | deshacer | A, B | agregar B, agregar A | eliminar A |
+| 5 | deshacer | A | agregar A | agregar B, eliminar A |
+| 6 | rehacer | A, B | agregar B, agregar A | eliminar A |
+| 7 | agregar C | A, B, C | agregar C, agregar B, agregar A | vacía |
+| 8 | rehacer | A, B, C | agregar C, agregar B, agregar A | vacía |
+
+el paso 8 no hace nada porque la pila de rehacer quedó vacía cuando agregué C. eso es justo la regla del editor: después de una acción nueva ya no se puede rehacer lo anterior.
+
+### por qué deshacer devuelve exactamente lo mismo
+
+cuando eliminé A, A era la primera atención, así que su anterior era null. al deshacer, la puse otra vez al inicio y el historial volvió a A, B. si A hubiera estado en el medio, la habría insertado después de la atención anterior. por eso la acción guarda el anterior.
+
+### complejidad
+
+- Pila: apilar, desapilar, verTope, estaVacia y tamanio son O(1). solo tocan el tope y el contador.
+- Editor: agregar es O(1); eliminar busca la atención y por eso es O(n); deshacer y rehacer usan las operaciones de la lista, que en el peor caso recorren la lista.
+
+### pruebas
+
+corrí `node pruebas/editor.js` y todos los casos dieron ok. la traza del programa coincide con la tabla. también probé deshacer y rehacer con las pilas vacías: los dos devuelven null y no dan error. eliminar algo que no existe también devuelve null.
